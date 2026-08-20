@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Zenoh Latency Results</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f4f4f4; padding: 30px; margin: 0; }
+  h2 { font-size: 20px; margin-bottom: 6px; }
+  p { font-size: 13px; color: #555; margin-bottom: 24px; }
+  table { width: 100%; border-collapse: collapse; background: white; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+  th { background: #333; color: white; padding: 12px 16px; text-align: left; font-size: 13px; }
+  td { padding: 11px 16px; font-size: 13px; border-bottom: 1px solid #eee; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f9f9f9; }
+  .bar-cell { width: 220px; }
+  .bar { height: 16px; border-radius: 3px; background: #4a90e2; transition: width 0.3s; }
+  .bar.green  { background: #4caf50; }
+  .bar.orange { background: #ff9800; }
+  .bar.red    { background: #f44336; }
+  input[type=number] { width: 80px; padding: 4px 6px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; }
+  .update-btn { padding: 8px 20px; background: #333; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 13px; margin-top: 16px; }
+  .note { font-size: 12px; color: #888; margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<h2>Zenoh Latency Comparison</h2>
+<p>Enter the average latency values you recorded from each test below, then click Update Chart.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Mode</th>
+      <th>Description</th>
+      <th>Avg Latency (ms)</th>
+      <th>Enter Your Value (ms)</th>
+      <th class="bar-cell">Comparison</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Broker</strong></td>
+      <td>Through zenohd router over TCP</td>
+      <td id="val-broker">—</td>
+      <td><input type="number" id="in-broker" placeholder="e.g. 5" /></td>
+      <td><div class="bar" id="bar-broker" style="width:0"></div></td>
+    </tr>
+    <tr>
+      <td><strong>Peer to Peer</strong></td>
+      <td>Direct, no router, multicast discovery</td>
+      <td id="val-peer">—</td>
+      <td><input type="number" id="in-peer" placeholder="e.g. 2" /></td>
+      <td><div class="bar green" id="bar-peer" style="width:0"></div></td>
+    </tr>
+    <tr>
+      <td><strong>Multicast</strong></td>
+      <td>UDP multicast, peer mode</td>
+      <td id="val-multicast">—</td>
+      <td><input type="number" id="in-multicast" placeholder="e.g. 3" /></td>
+      <td><div class="bar orange" id="bar-multicast" style="width:0"></div></td>
+    </tr>
+    <tr>
+      <td><strong>Zenoh-Pico</strong></td>
+      <td>Lightweight client via broker</td>
+      <td id="val-pico">—</td>
+      <td><input type="number" id="in-pico" placeholder="e.g. 6" /></td>
+      <td><div class="bar red" id="bar-pico" style="width:0"></div></td>
+    </tr>
+  </tbody>
+</table>
+
+<button class="update-btn" onclick="update()">Update Chart</button>
+
+<p class="note">
+  All tests send 100 messages at 40 ms intervals with real-time priority and drop congestion control.<br>
+  Lower latency = better real-time performance.
+</p>
+
+<script>
+  function update() {
+    const ids = ['broker', 'peer', 'multicast', 'pico'];
+    const vals = {};
+    let max = 0;
+
+    ids.forEach(id => {
+      const v = parseFloat(document.getElementById('in-' + id).value);
+      vals[id] = isNaN(v) ? 0 : v;
+      if (vals[id] > max) max = vals[id];
+    });
+
+    ids.forEach(id => {
+      const v = vals[id];
+      document.getElementById('val-' + id).textContent = v ? v + ' ms' : '—';
+      const pct = max > 0 ? (v / max) * 200 : 0;
+      document.getElementById('bar-' + id).style.width = pct + 'px';
+    });
+  }
+</script>
+</body>
+</html>
